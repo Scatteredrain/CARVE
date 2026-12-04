@@ -2,10 +2,7 @@
   <img src="assets/carve-logo-tokens.png" alt="CARVE" width="800">
   <h3>Cross-Slice Anisotropic Reallocation of Visual Evidence<br>for Efficient 3D Medical Volume Understanding</h3>
   <p>
-    <a href="https://arxiv.org/abs/2608.04515">Paper</a> ·
-    <a href="#-quick-links">Quick Links</a> ·
-    <a href="#-evaluation">Evaluation</a> ·
-    <a href="#-citation">Citation</a>
+    <a href="https://arxiv.org/abs/2608.04515">Paper</a>
   </p>
 </div>
 
@@ -32,7 +29,7 @@ CARVE is a training-free visual token compression framework for efficient 3D med
 
 Scaling analysis on AMOS-MM VQA shows that a moderate 32×512×512 input already produces about 10,367 visual tokens on Hulu-Med-7B, yet adding more tokens yields diminishing returns: accuracy saturates while latency, peak memory, and estimated TFLOPs keep rising. At comparable token budgets, improving in-plane resolution is more effective than adding slices, and adjacent slices remain highly correlated in feature space. **The bottleneck is therefore not merely sequence length, but how the budget is distributed along the anisotropic volume axes.**
 
-CARVE is a training-free, pre-projector token compressor for slice-based 3D medical MLLMs. It reallocates a single visual budget anisotropically across depth and in-plane axes: at a 20% keep ratio it removes ~80% of tokens, leads all baselines on AMOS-MM report generation, and retains 98.1% of full-token VQA performance.
+These observations motivate selective allocation of the visual budget across depth and in-plane axes.
 
 ## 🧭 Pipeline
 
@@ -119,8 +116,6 @@ bash scripts/run_carve.bash
 ```
 
 Use `METHODS=carve_fast bash scripts/run_carve.bash` for the vectorized selector. The example defaults to GPU 0; set `GPUS` to select a device. The launcher reads `examples/env/my.env` automatically, or accepts a different file through `ENV_FILE`.
-
-The paper reports results across multiple benchmarks and backbones; the launcher above is specifically an AMOS-MM report example on Hulu-Med-7B.
 
 ### Output Format
 
