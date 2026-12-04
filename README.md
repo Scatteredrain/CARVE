@@ -1,7 +1,5 @@
 <div align="center">
-  <h1>CARVE</h1>
-  <h3>Cross-Slice Anisotropic Reallocation of Visual Evidence<br>for Efficient 3D Medical Volume Understanding</h3>
-  <p><strong>Training-free visual token compression for slice-based 3D medical MLLMs</strong></p>
+  <img src="assets/carve-banner.png" alt="CARVE: Cross-Slice Anisotropic Reallocation of Visual Evidence for Efficient 3D Medical Volume Understanding" width="100%">
   <p>
     <a href="https://arxiv.org/abs/2608.04515">Paper</a> ·
     <a href="#quick-start">Quick Start</a> ·
