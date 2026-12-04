@@ -1,0 +1,24 @@
+{
+  "carve": {
+    "external_selector_method": "carve",
+    "external_selector_keep_ratio": 0.2,
+    "external_selector_transfer_mode": "3d_global",
+    "slice_compose": false,
+    "token_compose": false,
+    "carve_rho": 0.25,
+    "carve_gamma_q": 0.75,
+    "carve_nms_r": 1,
+    "carve_use_attention": false
+  },
+  "carve_fast": {
+    "external_selector_method": "carve_fast",
+    "external_selector_keep_ratio": 0.2,
+    "external_selector_transfer_mode": "3d_global",
+    "slice_compose": false,
+    "token_compose": false,
+    "carve_rho": 0.25,
+    "carve_gamma_q": 0.75,
+    "carve_nms_r": 1,
+    "carve_use_attention": false
+  }
+}

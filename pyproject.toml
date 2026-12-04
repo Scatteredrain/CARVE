@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carve"
+version = "1.0.0"
+description = "CARVE: Cross-Slice Anisotropic Reallocation of Visual Evidence for Efficient 3D Medical Volume Understanding"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = [
+    "numpy>=1.24.0",
+    "pillow>=10.0.0",
+    "torch>=2.4.0",
+    "transformers>=4.51.2",
+    "tqdm>=4.66.0",
+    "imageio>=2.34.0",
+    "nltk>=3.9",
+    "rouge>=1.0.1",
+    "flash-attn>=2.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "bert-score>=0.3.13",
+]
+
+[project.scripts]
+carve-run-benchmark = "carve.cli.run_benchmark:main"
+carve-show-registry = "carve.cli.show_registry:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

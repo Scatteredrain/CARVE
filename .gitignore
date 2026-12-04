@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Environments
+.venv/
+venv/
+/env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Experiment outputs
+runs/
+runs_*/
+outputs/
+
+# Environment secrets
+.env
+.env.*
+examples/env/my.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Caches
+cross_modal_cache/
+feature_similarity_cache/
