@@ -141,5 +141,6 @@ This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) fo
 
 ## 🙏 Acknowledgments
 
-- [Hulu-Med](https://github.com/Hulu-Med/Hulu-Med) — Medical multimodal LLM backbone
+- [Hulu-Med](https://github.com/ZJUI-AI4H/Hulu-Med) — Medical multimodal LLM backbone
+- [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) — Vision-language model backbone
 - [vLLM](https://github.com/vllm-project/vllm) — Efficient LLM inference and serving engine
