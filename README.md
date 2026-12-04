@@ -1,18 +1,23 @@
-# CARVE: Cross-Slice Anisotropic Reallocation of Visual Evidence for Efficient 3D Medical Volume Understanding
+<div align="center">
+  <h1>CARVE</h1>
+  <h3>Cross-Slice Anisotropic Reallocation of Visual Evidence<br>for Efficient 3D Medical Volume Understanding</h3>
+  <p><strong>Training-free visual token compression for slice-based 3D medical MLLMs</strong></p>
+  <p>
+    <a href="https://arxiv.org/abs/2608.04515">Paper</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#citation">Citation</a>
+  </p>
+</div>
 
-CARVE is a training-free visual token compression framework for slice-based 3D medical multimodal large language models (MLLMs). It sits between the frozen vision encoder and the frozen projector, and casts token reduction as budget-constrained 2.5D allocation: a single visual budget is divided anisotropically across the depth and in-plane axes, so recurring anatomy is summarized by a compact spatial scaffold while localized, depth-varying evidence is retrieved from the full volume. CARVE requires neither retraining nor any modification to the underlying medical MLLM.
+<p align="center">
+  <img src="assets/figure2_scaling.png" alt="Scaling analysis of slice-based 3D medical VLMs on AMOS-MM VQA" width="100%">
+</p>
 
-**Paper:** [arXiv:2608.04515](https://arxiv.org/abs/2608.04515)
+Scaling analysis on AMOS-MM VQA shows that a moderate 32×512×512 input already produces about 10,367 visual tokens on Hulu-Med-7B, yet adding more tokens yields diminishing returns: accuracy saturates while latency, peak memory, and estimated TFLOPs keep rising. At comparable token budgets, improving in-plane resolution is more effective than adding slices, and adjacent slices remain highly correlated in feature space. **The bottleneck is therefore not merely sequence length, but how the budget is distributed along the anisotropic volume axes.**
 
 At a 20% target keep ratio on Hulu-Med-7B, CARVE removes roughly 80% of the visual tokens, leads all compression baselines on every AMOS-MM report-generation metric with 6.2 points higher relative retention than the strongest baseline, and preserves 98.1% of full-token performance across three VQA benchmarks.
 
-## Scaling Analysis
-
-![Scaling analysis of slice-based 3D medical VLMs on AMOS-MM VQA](assets/figure2_scaling.png)
-
-*Figure 2: Scaling analysis of slice-based 3D medical VLMs on AMOS-MM VQA. (a) Accuracy across slice-resolution combinations, with bubble size denoting slice count; in-plane resolution helps more than added slices at comparable budgets. (b) Accuracy against latency, peak memory, and estimated TFLOPs. (c) Adjacent-slice feature correlation at aligned local positions and in global slice means.*
-
-A moderate 32×512×512 input already produces about 10,367 visual tokens on Hulu-Med-7B, yet adding more tokens yields diminishing returns: accuracy saturates while latency, peak memory, and estimated TFLOPs keep rising. At comparable token budgets, improving in-plane resolution is more effective than adding slices, and adjacent slices remain highly correlated in feature space. The bottleneck is therefore not merely sequence length, but how the budget is distributed along the anisotropic volume axes.
+CARVE is a training-free visual token compression framework for slice-based 3D medical multimodal large language models (MLLMs). It sits between the frozen vision encoder and the frozen projector, and casts token reduction as budget-constrained 2.5D allocation: a single visual budget is divided anisotropically across the depth and in-plane axes, so recurring anatomy is summarized by a compact spatial scaffold while localized, depth-varying evidence is retrieved from the full volume. CARVE requires neither retraining nor any modification to the underlying medical MLLM.
 
 ## Highlights
 
@@ -25,8 +30,6 @@ A moderate 32×512×512 input already produces about 10,367 visual tokens on Hul
 
 ![Overview of CARVE](assets/figure3_method_overview.png)
 
-*Figure 3: Overview of CARVE. Stage 1 partitions slice features into adaptive depth windows. Stage 2 allocates the budget anisotropically across windows and between the two selection roles. Stage 3 couples intra-slice anchor selection on representative slices with global inter-slice retrieval of dispersed deviations from the full volume. Stage 4 folds eligible remaining tokens into same-window anchors; retained tokens keep their positions before the frozen projector and LLM.*
-
 CARVE operates as a four-stage pipeline at the post-encoder, pre-projector interface:
 
 1. **Adaptive depth windowing** — mean-pooled slice features define the inter-slice change `g_t = 1 - cos(f̄_t, f̄_{t+1})`; slices crossing `μ_g + τ·σ_g` start new feature-continuous windows. Windows define where budgets are allocated and tokens can be folded, but are not slice-pruning units: every slice remains eligible for retrieval.
@@ -37,8 +40,6 @@ CARVE operates as a four-stage pipeline at the post-encoder, pre-projector inter
 ## Results
 
 ![Quality-latency trade-off on AMOS-MM report generation](assets/figure1_quality_latency.png)
-
-*Figure 1: Quality–latency trade-off on AMOS-MM report generation with Hulu-Med-7B at a 20% target keep ratio. Labels give the retained visual token count (#Tok) per volume; quality averages relative retention over the four report metrics (ROUGE-1, ROUGE-L, METEOR, BERTScore). CARVE establishes the strongest quality–efficiency frontier among compressed methods.*
 
 At a 19.3% realized keep ratio on Hulu-Med-7B, CARVE ranks first among compressed methods on all four AMOS-MM report metrics and their aggregate (87.07% vs. 80.89% relative retention for the best baseline), running at 6.10 s versus 9.21 s for the uncompressed Full model. Across 3D-RAD and M3D-VQA it retains 96.97% and 99.08% of full-token performance, and it achieves the highest aggregate retention on all three evaluated transfer backbones (mean rank 2.42 across 18 backbone–track combinations).
 
