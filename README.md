@@ -15,9 +15,7 @@
 
 Scaling analysis on AMOS-MM VQA shows that a moderate 32×512×512 input already produces about 10,367 visual tokens on Hulu-Med-7B, yet adding more tokens yields diminishing returns: accuracy saturates while latency, peak memory, and estimated TFLOPs keep rising. At comparable token budgets, improving in-plane resolution is more effective than adding slices, and adjacent slices remain highly correlated in feature space. **The bottleneck is therefore not merely sequence length, but how the budget is distributed along the anisotropic volume axes.**
 
-At a 20% target keep ratio on Hulu-Med-7B, CARVE removes roughly 80% of the visual tokens, leads all compression baselines on every AMOS-MM report-generation metric with 6.2 points higher relative retention than the strongest baseline, and preserves 98.1% of full-token performance across three VQA benchmarks.
-
-CARVE is a training-free visual token compression framework for slice-based 3D medical multimodal large language models (MLLMs). It sits between the frozen vision encoder and the frozen projector, and casts token reduction as budget-constrained 2.5D allocation: a single visual budget is divided anisotropically across the depth and in-plane axes, so recurring anatomy is summarized by a compact spatial scaffold while localized, depth-varying evidence is retrieved from the full volume. CARVE requires neither retraining nor any modification to the underlying medical MLLM.
+CARVE is a training-free, pre-projector token compressor for slice-based 3D medical MLLMs. It reallocates a single visual budget anisotropically across depth and in-plane axes: at a 20% keep ratio it removes ~80% of tokens, leads all baselines on AMOS-MM report generation, and retains 98.1% of full-token VQA performance.
 
 ## Highlights
 
