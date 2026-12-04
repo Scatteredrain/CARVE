@@ -3,10 +3,28 @@
   <h3>Cross-Slice Anisotropic Reallocation of Visual Evidence<br>for Efficient 3D Medical Volume Understanding</h3>
   <p>
     <a href="https://arxiv.org/abs/2608.04515">Paper</a> ·
-    <a href="#quick-start">Quick Start</a> ·
-    <a href="#citation">Citation</a>
+    <a href="#-quick-links">Quick Links</a> ·
+    <a href="#-evaluation">Evaluation</a> ·
+    <a href="#-citation">Citation</a>
   </p>
 </div>
+
+---
+
+## 📌 Quick Links
+
+[Highlights](#-highlights) · [Motivation](#-motivation) · [Pipeline](#-pipeline) · [Performance](#-performance) · [Code Layout](#-code-layout) · [Setup](#-setup) · [Model and Data](#-model-and-data) · [Evaluation](#-evaluation) · [Citation](#-citation)
+
+## ✨ Highlights
+
+CARVE is a training-free visual token compression framework for efficient 3D medical volume understanding with slice-based MLLMs.
+
+- **Anisotropic 2.5D allocation.** Adaptive depth windows coordinate how one budget is split between intra-slice anchors and global inter-slice retrieval.
+- **Complementary evidence branches.** Representative-slice anchors provide a spatial scaffold, while residual-guided retrieval keeps localized deviations from anywhere in the volume.
+- **Training-free and pre-LLM.** No retraining, no backbone modification; retained tokens keep their 3D position indices for M-RoPE.
+- **Strong and transferable efficiency.** Best quality-efficiency frontier among compressed methods, with the highest aggregate retention on every evaluated backbone.
+
+## 🔍 Motivation
 
 <p align="center">
   <img src="assets/figure2_scaling.png" alt="Scaling analysis of slice-based 3D medical VLMs on AMOS-MM VQA" width="100%">
@@ -16,14 +34,7 @@ Scaling analysis on AMOS-MM VQA shows that a moderate 32×512×512 input already
 
 CARVE is a training-free, pre-projector token compressor for slice-based 3D medical MLLMs. It reallocates a single visual budget anisotropically across depth and in-plane axes: at a 20% keep ratio it removes ~80% of tokens, leads all baselines on AMOS-MM report generation, and retains 98.1% of full-token VQA performance.
 
-## Highlights
-
-- **Anisotropic 2.5D allocation.** Adaptive depth windows coordinate how one budget is split between intra-slice anchors and global inter-slice retrieval.
-- **Complementary evidence branches.** Representative-slice anchors provide a spatial scaffold, while residual-guided retrieval keeps localized deviations from anywhere in the volume.
-- **Training-free and pre-LLM.** No retraining, no backbone modification; retained tokens keep their 3D position indices for M-RoPE.
-- **Strong and transferable efficiency.** Best quality-efficiency frontier among compressed methods, with the highest aggregate retention on every evaluated backbone.
-
-## Method Overview
+## 🧭 Pipeline
 
 ![Overview of CARVE](assets/figure3_method_overview.png)
 
@@ -34,13 +45,29 @@ CARVE operates as a four-stage pipeline at the post-encoder, pre-projector inter
 3. **Dual-branch evidence selection** — (a) *Intra-slice anchors*: representative slices are selected by cross-slice similarity, and an H×W token grid is recursively refined with best-first quadtree partitioning scored by intra-block heterogeneity and encoder attention saliency; the highest-attention token in each final block becomes an anchor. (b) *Global inter-slice retrieval*: all non-anchor tokens are scored by a slice-normalized local residual, and greedy selection with 3D-NMS in physical coordinates keeps strong but spatially dispersed deviations.
 4. **Window-local token folding** — remaining eligible tokens are merged into their nearest anchor within the same window through similarity-weighted aggregation. Retrieved tokens bypass folding and remain independent; all retained tokens preserve their 3D positions before the frozen projector and LLM.
 
-## Results
+## 📊 Performance
 
 ![Quality-latency trade-off on AMOS-MM report generation](assets/figure1_quality_latency.png)
 
 At a 19.3% realized keep ratio on Hulu-Med-7B, CARVE ranks first among compressed methods on all four AMOS-MM report metrics and their aggregate (87.07% vs. 80.89% relative retention for the best baseline), running at 6.10 s versus 9.21 s for the uncompressed Full model. Across 3D-RAD and M3D-VQA it retains 96.97% and 99.08% of full-token performance, and it achieves the highest aggregate retention on all three evaluated transfer backbones (mean rank 2.42 across 18 backbone–track combinations).
 
-## Installation
+## 📁 Code Layout
+
+```text
+CARVE/
+├── assets/                 # Paper figures and project logo
+├── configs/                # Launcher defaults and method configuration
+├── examples/env/           # Model and dataset path templates
+├── scripts/                # Evaluation launchers
+└── src/carve/
+    ├── backbones/          # Hulu-Med integration
+    ├── benchmarks/         # Benchmark registry and execution
+    ├── data/               # Manifest and data loading
+    ├── methods/            # CARVE token selection
+    └── metrics/            # Evaluation metrics
+```
+
+## 🛠️ Setup
 
 ```bash
 # Clone the repository
@@ -64,9 +91,9 @@ python -c "import nltk; nltk.download('wordnet'); nltk.download('punkt_tab')"
 - Flash Attention >= 2.5.0
 - Transformers >= 4.51.2
 
-## Quick Start
+## 📦 Model and Data
 
-CARVE needs three environment variables:
+The example uses a local Hulu-Med-7B checkpoint and AMOS-MM report data. Dataset manifests are not redistributed with this repository; build a manifest from the official AMOS-MM release and set the paths below.
 
 | Variable | Description |
 |----------|-------------|
@@ -74,7 +101,11 @@ CARVE needs three environment variables:
 | `CARVE_AMOSMM_IMAGE_ROOT` | AMOS-MM image directory |
 | `CARVE_AMOSMM_REPORT_MANIFEST` | AMOS-MM report manifest JSON |
 
-Build `examples/env/my.env` from the templates and fill in your local paths:
+## 🧪 Evaluation
+
+### AMOS-MM report generation
+
+Build `examples/env/my.env` from the supplied templates and fill in your local paths:
 
 ```bash
 cp examples/env/model_paths.env examples/env/my.env
@@ -87,11 +118,11 @@ source examples/env/my.env
 bash scripts/run_carve.bash
 ```
 
-Dataset manifests are not redistributed with this repository. Build the manifest from the official AMOS-MM release and point `CARVE_AMOSMM_REPORT_MANIFEST` to your local copy.
+Use `METHODS=carve_fast bash scripts/run_carve.bash` for the vectorized selector. The example defaults to GPU 0; set `GPUS` to select a device. The launcher reads `examples/env/my.env` automatically, or accepts a different file through `ENV_FILE`.
 
-Set `METHODS=carve_fast` to use the vectorized selector variant.
+The paper reports results across multiple benchmarks and backbones; the launcher above is specifically an AMOS-MM report example on Hulu-Med-7B.
 
-## Output Format
+### Output Format
 
 Results are saved to `runs_main/<run_name>/<method>/`:
 
@@ -99,7 +130,7 @@ Results are saved to `runs_main/<run_name>/<method>/`:
 - `results.jsonl` — per-sample predictions and metrics
 - `report.md` — human-readable summary
 
-## Citation
+## 📖 Citation
 
 If you find CARVE useful, please cite:
 
@@ -112,11 +143,11 @@ If you find CARVE useful, please cite:
 }
 ```
 
-## License
+## 📄 License
 
 This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 - [Hulu-Med](https://github.com/Hulu-Med/Hulu-Med) — Medical multimodal LLM backbone
 - [vLLM](https://github.com/vllm-project/vllm) — Efficient LLM inference and serving engine
