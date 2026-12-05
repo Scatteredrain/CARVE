@@ -3,7 +3,6 @@
   <h1>Cross-Slice Anisotropic Reallocation of Visual Evidence for Efficient 3D Medical Volume Understanding</h1>
 </div>
 
----
 
 ## 📌 Quick Links
 
