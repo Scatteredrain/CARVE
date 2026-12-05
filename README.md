@@ -1,6 +1,6 @@
 <div align="center">
   <img src="assets/carve-logo-tokens.png" alt="CARVE" width="800">
-  <h1>Cross-Slice Anisotropic Reallocation of Visual Evidence<br>for Efficient 3D Medical Volume Understanding</h3>
+  <h1>Cross-Slice Anisotropic Reallocation of Visual Evidence for Efficient 3D Medical Volume Understanding</h1>
 </div>
 
 ---
